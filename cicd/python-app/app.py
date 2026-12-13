@@ -5,7 +5,7 @@ from datetime import datetime
 from flask import Flask, jsonify
 
 app = Flask(__name__)
-VERSION = "v1.0"  # Đổi số này rồi push để kiểm tra deploy
+VERSION = "v1.1"  # Đổi số này rồi push để kiểm tra deploy
 
 
 @app.route("/")
