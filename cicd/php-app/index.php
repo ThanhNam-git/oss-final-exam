@@ -1,6 +1,6 @@
 <?php
 // Ứng dụng PHP đơn giản – deploy lên InfinityFree bằng GitHub Actions (FTP)
-$version = "v1.0";           // Đổi số này rồi push để kiểm tra deploy
+$version = "v1.1-local";           // Đổi số này rồi push để kiểm tra deploy
 $time    = date("d/m/Y H:i:s");
 ?>
 <!DOCTYPE html>
