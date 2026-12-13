@@ -44,3 +44,4 @@ Dừng: `docker compose down` (thêm `-v` để xoá luôn dữ liệu DB).
 | RENDER_DEPLOY_HOOK_NODE | Node → Render |
 | ASP_FTP_SERVER, ASP_FTP_USERNAME, ASP_FTP_PASSWORD | ASP.NET → MonsterASP |
 | DOCKERHUB_USERNAME, DOCKERHUB_TOKEN | Push image lên Docker Hub |
+Ghi chu: phan Docker lam tren nhanh feature-docker

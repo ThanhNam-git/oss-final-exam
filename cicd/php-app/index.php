@@ -19,7 +19,7 @@ $time    = date("d/m/Y H:i:s");
     <p>Phiên bản: <b><?php echo $version; ?></b></p>
     <p>Phiên bản PHP trên hosting: <?php echo phpversion(); ?></p>
     <p>Giờ server: <?php echo $time; ?></p>
-    <p>Sinh viên: Bùi Minh Sơn – Bài thi Mã nguồn mở</p>
+    <p>Sinh viên: Lý Thanh Nam – Bài thi Mã nguồn mở</p>
 </div>
 </body>
 </html>
