@@ -3,7 +3,7 @@ const express = require("express");
 
 const app = express();
 const PORT = process.env.PORT || 3000; // Render tự cấp biến PORT
-const VERSION = "v1.0"; // Đổi số này rồi push để kiểm tra deploy
+const VERSION = "v1.1"; // Đổi số này rồi push để kiểm tra deploy
 
 app.get("/", (req, res) => {
   res.send(`
