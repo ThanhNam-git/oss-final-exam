@@ -1,0 +1,46 @@
+# Project 1: PHP 5 + Apache + MySQL
+# Chạy:  docker compose up -d --build     -> mở http://localhost:8081
+services:
+  web:
+    build: .
+    image: oss-php5-apache            # đổi thành <dockerhub-user>/oss-php5-apache khi push
+    container_name: p1-web
+    ports:
+      - "8081:80"
+    environment:
+      DB_HOST: db
+      DB_USER: student
+      DB_PASS: student123
+      DB_NAME: qlsv
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: mysql:5.7                  # PHP 5.6 không đăng nhập được MySQL 8 (caching_sha2_password)
+    platform: linux/amd64             # mysql:5.7 chỉ có bản amd64 (Mac chip M chạy giả lập)
+    container_name: p1-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: qlsv
+      MYSQL_USER: student
+      MYSQL_PASSWORD: student123
+    volumes:
+      - p1-mysql-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3307:3306"                   # tránh trùng MySQL đã cài trên máy
+    restart: unless-stopped
+
+  phpmyadmin:                         # (tuỳ chọn) quản lý DB qua web: http://localhost:8082
+    image: phpmyadmin:5
+    container_name: p1-pma
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8082:80"
+    depends_on:
+      - db
+
+volumes:
+  p1-mysql-data:

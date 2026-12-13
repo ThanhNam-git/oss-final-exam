@@ -1,0 +1,36 @@
+# Project 2: Python (Flask) + Nginx + MongoDB
+# Chạy:  docker compose up -d --build     -> mở http://localhost:8083
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: p2-nginx
+    ports:
+      - "8083:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  app:
+    build: ./app
+    image: oss-python-flask           # đổi thành <dockerhub-user>/oss-python-flask khi push
+    container_name: p2-app
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: todo_db
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: p2-mongo
+    volumes:
+      - p2-mongo-data:/data/db
+    ports:
+      - "27018:27017"                 # để xem bằng MongoDB Compass: mongodb://localhost:27018
+    restart: unless-stopped
+
+volumes:
+  p2-mongo-data:

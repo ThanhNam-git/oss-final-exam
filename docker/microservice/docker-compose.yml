@@ -1,0 +1,95 @@
+# Ghép các ứng dụng thành hệ thống microservice, 1 cổng vào duy nhất (API gateway Nginx)
+# Chạy:  docker compose up -d --build     -> mở http://localhost:8080
+#   /         trang chủ gateway
+#   /php/     Project 1 (PHP 5.6 + MySQL 5.7)
+#   /python/  Project 2 (Flask + MongoDB)
+#   /java/    Project 3 (Java + MySQL 8)
+#   /node/    Node app (bài CI/CD)
+#
+# Dùng image đã push lên Docker Hub thay vì build:
+#   set DOCKERHUB_USER=tenban   (Windows CMD)  |  export DOCKERHUB_USER=tenban (Linux/Mac)
+#   docker compose pull && docker compose up -d --no-build
+
+services:
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: ms-gateway
+    ports:
+      - "8080:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./gateway/index.html:/usr/share/nginx/html/index.html:ro
+    depends_on: [php-web, python-app, java-app, node-app]
+    networks: [frontend]
+    restart: unless-stopped
+
+  # ---------- Service 1: PHP 5 + MySQL 5.7 ----------
+  php-web:
+    build: ../project1-php5-apache-mysql
+    image: ${DOCKERHUB_USER:-local}/oss-php5-apache:latest
+    environment: { DB_HOST: php-db, DB_USER: student, DB_PASS: student123, DB_NAME: qlsv }
+    depends_on: [php-db]
+    networks: [frontend, php-net]
+    restart: unless-stopped
+  php-db:
+    image: mysql:5.7
+    platform: linux/amd64
+    environment: { MYSQL_ROOT_PASSWORD: root123, MYSQL_DATABASE: qlsv, MYSQL_USER: student, MYSQL_PASSWORD: student123 }
+    volumes:
+      - ms-php-db:/var/lib/mysql
+      - ../project1-php5-apache-mysql/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks: [php-net]
+    restart: unless-stopped
+
+  # ---------- Service 2: Python + MongoDB ----------
+  python-app:
+    build: ../project2-python-nginx-mongodb/app
+    image: ${DOCKERHUB_USER:-local}/oss-python-flask:latest
+    environment: { MONGO_URL: "mongodb://mongo:27017", MONGO_DB: todo_db }
+    depends_on: [mongo]
+    networks: [frontend, py-net]
+    restart: unless-stopped
+  mongo:
+    image: mongo:7
+    volumes: [ms-mongo:/data/db]
+    networks: [py-net]
+    restart: unless-stopped
+
+  # ---------- Service 3: Java + MySQL 8 ----------
+  java-app:
+    build: ../project3-java-mysql
+    image: ${DOCKERHUB_USER:-local}/oss-java-app:latest
+    environment:
+      DB_URL: jdbc:mysql://java-db:3306/shop?useUnicode=true&characterEncoding=utf8&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: student
+      DB_PASS: student123
+    depends_on: [java-db]
+    networks: [frontend, java-net]
+    restart: unless-stopped
+  java-db:
+    image: mysql:8.0
+    environment: { MYSQL_ROOT_PASSWORD: root123, MYSQL_DATABASE: shop, MYSQL_USER: student, MYSQL_PASSWORD: student123 }
+    volumes:
+      - ms-java-db:/var/lib/mysql
+      - ../project3-java-mysql/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks: [java-net]
+    restart: unless-stopped
+
+  # ---------- Service 4: Node.js (không cần DB) ----------
+  node-app:
+    build: ../../cicd/node-app
+    image: ${DOCKERHUB_USER:-local}/oss-node-app:latest
+    networks: [frontend]
+    restart: unless-stopped
+
+# Mỗi DB nằm trong mạng riêng: chỉ service của nó thấy được, gateway không chạm tới DB
+networks:
+  frontend:
+  php-net:
+  py-net:
+  java-net:
+
+volumes:
+  ms-php-db:
+  ms-mongo:
+  ms-java-db:
